@@ -84,8 +84,22 @@ for i,x in enumerate(d):
     r=dict(pm=pm,id=sid,deal=deal,kind=kind,cat=cat(t),area=area(t),title=title,price=price(t,deal),size=size(t),beds=beds(t),phone=phone(t),comm=comm(t),agent=x['name'] if not x['name'].isdigit() else '',date=datetime.datetime.fromtimestamp(x['ts'],datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d'),photos=ph,text=t,link=f'https://t.me/c/1479295130/{sid}')
     r['g']=geo(t,r['area']); r['region']=REGION.get(r['area'],'Kuching') if r['g'] else ''
     key=re.sub(r'[^a-z0-9]','',t.lower())[:120]
-    if key in seen: rows[seen[key]].update(date=r['date'],id=r['id'],link=r['link'],reposts=rows[seen[key]].get('reposts',1)+1); continue
+    if key in seen: rows[seen[key]].update(date=r['date'],lid=r['id'],link=r['link'],reposts=rows[seen[key]].get('reposts',1)+1); continue
+    r['lid']=r['id']
     seen[key]=len(rows); r['reposts']=1; rows.append(r)
+# manual corrections (reviewed by Claude/KS), keyed by stable id = first message id
+import os
+OVP=os.path.join(os.path.dirname(os.path.abspath(OUT)),'overrides.json')
+if len(sys.argv)>3: OVP=sys.argv[3]
+OV=json.load(open(OVP)) if os.path.exists(OVP) else {}
+for r in rows:
+    o=OV.get(str(r['id']))
+    if not o: continue
+    r.update({k:v for k,v in o.items() if k!='note'})
+    if 'area' in o and 'g' not in o:
+        r['g']=list(GEO[o['area']]) if GEO.get(o['area']) else None
+    if 'area' in o or 'g' in o:
+        r['region']=o.get('region') or (REGION.get(r['area'],'Kuching') if r['g'] else '')
 rows.sort(key=lambda r:r['date'],reverse=True)
 meta={'updated':datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).strftime('%Y-%m-%d %H:%M'),'source':'Kuching BP Property Listing (Telegram) · RENT & Sale topics · 2026','count':len(rows)}
 json.dump({'meta':meta,'rows':rows},open(OUT,'w'),ensure_ascii=False)
