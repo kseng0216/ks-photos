@@ -210,6 +210,7 @@ def prop_page(r, props):
     if r.get('au'):
         kv.append(('Auction round · 拍卖次数', f'Round {r["au"]} · 第{r["au"]}次'))
     kv.append(('Area · 地区', e(', '.join(x for x in (r.get('gl'), town) if x))))
+    addr = f'<div class="box" style="margin-top:12px;padding:12px 14px"><span class="lbl">Address · 地址</span><div style="font-size:14.5px;margin-top:2px">{e(r.get("a"))}</div></div>' if r.get('a') else ''
     img = f'<img src="../{r["_img"]}" alt="{e(name)} {e(town)} bank auction property">' if r['_img'] else '<div class="ph" style="height:100%"><div class="none"><i>🏠</i>Photo on request · 照片可询问</div></div>'
     msg = f"Hi KS, I'm interested in the auction property {name}, {town} ({rm(r.get('p'))}, {short})"
     extra = ''
@@ -221,14 +222,14 @@ def prop_page(r, props):
     relh = f'<section class="sec"><div class="w"><h2>More auctions in {e(town)} · {e(town)}其他拍卖屋</h2><p class="sub"><a href="../{slugify(town)}.html">See all →</a></p><div class="grid">{"".join(card(x, "../") for x in rel)}</div></div></section>' if rel else ''
     ld = {"@context": "https://schema.org", "@type": "Offer", "name": f"Bank auction: {name}, {town}", "price": float(r.get('p') or 0),
           "priceCurrency": "MYR", "availabilityStarts": r.get('d'), "url": f"{BASE}/lelong/{r['_slug']}.html",
-          "itemOffered": {"@type": "Place", "name": name, "address": {"@type": "PostalAddress", "addressLocality": town, "addressRegion": s_en, "addressCountry": "MY"}}}
+          "itemOffered": {"@type": "Place", "name": name, "address": {"@type": "PostalAddress", "streetAddress": r.get("a"), "addressLocality": town, "addressRegion": s_en, "addressCountry": "MY"}}}
     if r['_img']:
         ld['image'] = f"{BASE}/{r['_img']}"
     body = f"""<div class="w"><div class="crumb"><a href="../index.html">Home</a> › <a href="../{r['_s']}.html">{s_en}</a> › <a href="../{slugify(town)}.html">{e(town)}</a></div>
 <div class="pp"><div class="pimg">{img}</div>
 <div class="box"><div class="lbl">Bank auction · 银行拍卖{tz}</div><h1>{e(name)}</h1><div class="loc">📍 {e(', '.join(x for x in (r.get('gl'), town, s_en) if x))}</div>
 <div class="big">{rm(r.get('p'))}</div><div class="lbl">Reserve price · 底价 {'· ' + str(days) + ' days to auction · 还有' + str(days) + '天' if days else ''}</div>
-<div class="kv">{''.join(f'<div><span class="lbl">{k}</span><b>{v}</b></div>' for k, v in kv)}</div>
+{addr}<div class="kv">{''.join(f'<div><span class="lbl">{k}</span><b>{v}</b></div>' for k, v in kv)}</div>
 <a class="btn" href="{wa(msg)}">{WA_SVG} WhatsApp KS about this property</a>
 <p class="fine">First time buying at auction? KS guides you from checking the property to getting the keys. 第一次买拍卖屋？KS 从查屋到拿钥匙一路帮你。<br>Auction properties can't be entered before the sale. 拍卖前不能入屋参观。</p></div></div>{('<div class="pp" style="margin-top:0">' + extra + '</div>') if extra else ''}</div>
 {relh}{help_block()}"""
