@@ -6,6 +6,8 @@ Copies any photo not yet in builder/img/<state>/ (skips photos with another agen
 import json, os, re, shutil, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+# Photos KS supplied himself, kept across daily updates: address substring -> file in builder/img/<state>/
+KS_PHOTOS = {'swk': {'Vista Ilmu Apartment': 'ks-vista-ilmu.jpg'}, 'sbh': {}}
 SKIP_IMG = {'swk': {146, 159, 160, 173, 174, 175, 176, 177}, 'sbh': set()}
 
 def main():
@@ -28,6 +30,9 @@ def main():
                     shutil.copy(srcf, dst); new_imgs += 1
                 if os.path.exists(dst):
                     img = base
+        for key, f in KS_PHOTOS.get(state, {}).items():
+            if key in (r.get('a') or '') and os.path.exists(os.path.join(out_img, f)):
+                img = f
         rows.append({k: v for k, v in {
             'd': r.get('d'), 't': r.get('t'), 'ty': r.get('ty'), 'p': r.get('p'), 'bu': r.get('bu'),
             'au': r.get('au'), 'a': r.get('a'), 'c': r.get('c'), 'gl': r.get('gl'), 'img': img,
