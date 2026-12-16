@@ -29,17 +29,18 @@ def slugify(s):
 SKIPP = re.compile(r'^(unit|lot|level|tingkat|block|blok|blk|floor|ground|first|second|third|\d+(st|nd|rd|th)\b|phase|fasa|type|parcel|sublot|no\.?|nt\.?|mdld|developer|house|precinct|mile|off\b|\d)', re.I)
 P1 = re.compile(r'(residen|apartment|condo|heights?|city|walk|garden|park|villa|court|square|plaza|centre|center|suites?|avenue|place|mall|commercial|point|hub|metro|vista|indah|utama|prime|taipan|riverson|sutera|ujana|maya)', re.I)
 P2 = re.compile(r'(taman|desa|bandar|kampung|kg\.|rpr|estate)', re.I)
-P3 = re.compile(r'(jalan|lorong|jln|lrg)', re.I)
+P3 = re.compile(r'(jalan|jln)', re.I)
+P4 = re.compile(r'(lorong|lrg)', re.I)
 
 def name_of(r):
     a = re.sub(r'\([^)]*\)?', '', r.get('a') or '')
-    parts = [p.strip(' .') for p in a.split(',') if p.strip(' .')]
+    parts = [re.sub(r'^off\s+', '', p.strip(' .'), flags=re.I) for p in a.split(',') if p.strip(' .')]
     town = (r.get('t') or '').lower()
     cand = [p for p in parts if not SKIPP.match(p) and not re.search(r'\b\d{5}\b|sarawak|sabah', p, re.I) and p.lower() != town]
-    for pat in (P1, P2, P3):
+    for pat in (P1, P2, P3, P4):
         for p in cand:
             if pat.search(p):
-                return re.sub(r'\s+', ' ', p)[:60]
+                return re.sub(r'^off\s+', '', re.sub(r'\s+', ' ', p), flags=re.I)[:60]
     if cand:
         return cand[0][:60]
     return (f"{r.get('ty') or 'Property'} @ {r['gl']}" if r.get('gl') else (r.get('ty') or 'Property'))[:60]
