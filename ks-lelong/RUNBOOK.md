@@ -63,6 +63,7 @@ Run `ks_helpers.py known` first for the known IDs. Do each step in the built-in 
 **When sources disagree (KS, 31 Dec 2026)**:
 - Called off / withdrawn: follow Praise Million (it updates fastest). If Praise Million shows Called-off, mark it called off (c) even if BidNow or others still list it.
 - Results (no bidder / sold): follow LelongTips. If an entry says called off but LelongTips shows No Bidder or Sold, use the LelongTips result.
+- Always still list every such conflict in the report (under「有矛盾」: unit, what each site says, which one was used), so KS knows.
 
 **Duplicates**: search rows and ex by address keywords (lot number, unit number, garden name).
 - Already in rows: only add the link (append to `ls`, add the source name to `src`). If the date or reserve differs, **update it to the latest** and say so in the report.
