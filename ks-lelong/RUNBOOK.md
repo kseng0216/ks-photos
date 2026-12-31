@@ -60,6 +60,10 @@ Run `ks_helpers.py known` first for the known IDs. Do each step in the built-in 
    - **Do not use WebFetch for this PDF**: it returns a stale 2025 cache. Do not inject outside JS into the bank's page.
    - To read the PDF: first open another page in the browser, then open `PDF URL#page=36`. Sarawak comes after Sabah and before Selangor; the page number may shift, so try 36 first and search nearby if wrong. Read the table from screenshots, scrolling for the next page.
 
+**When sources disagree (KS, 31 Dec 2026)**:
+- Called off / withdrawn: follow Praise Million (it updates fastest). If Praise Million shows Called-off, mark it called off (c) even if BidNow or others still list it.
+- Results (no bidder / sold): follow LelongTips. If an entry says called off but LelongTips shows No Bidder or Sold, use the LelongTips result.
+
 **Duplicates**: search rows and ex by address keywords (lot number, unit number, garden name).
 - Already in rows: only add the link (append to `ls`, add the source name to `src`). If the date or reserve differs, **update it to the latest** and say so in the report.
 - In ex but with a new date: it is a re-listing at a lower price. Add it as a new item, with `au` +1, and `f`/`ch` saying「第 N 次拍卖（上次 X 无人出价，降价）」.
